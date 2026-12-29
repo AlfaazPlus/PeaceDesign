@@ -29,13 +29,15 @@ data class DeviceProfile(
     val importPipelineCapacity: Int,
     val maxConcurrentDownloads: Int,
     val readerBeyondViewportPages: Int,
+    val dbInsertBatchSize: Int,
     val paging: PagingProfile,
     val backup: BackupProfile,
 ) {
     companion object {
         const val BYTES_PER_MB = 1024L * 1024L
         const val LOW_RAM_THRESHOLD_MB = 3072
-        const val HIGH_RAM_THRESHOLD_MB = 6144
+        // Account for kernel/GPU-reserved RAM so nominal 6 GB phones classify as HIGH.
+        const val HIGH_RAM_THRESHOLD_MB = 5120
         const val LOW_MEMORY_CLASS_MB = 192
         const val HIGH_MEMORY_CLASS_MB = 256
         const val HIGH_CPU_CORES = 6
@@ -99,6 +101,7 @@ data class DeviceProfile(
                     importPipelineCapacity = 0,
                     maxConcurrentDownloads = 1,
                     readerBeyondViewportPages = 1,
+                    dbInsertBatchSize = 200,
                     paging = DEFAULT_PAGING,
                     backup = DEFAULT_BACKUP,
                 )
@@ -114,6 +117,7 @@ data class DeviceProfile(
                     importPipelineCapacity = 2,
                     maxConcurrentDownloads = 2,
                     readerBeyondViewportPages = 1,
+                    dbInsertBatchSize = 400,
                     paging = PagingProfile(
                         listPageSize = 25,
                         listPrefetchDistance = 5,
@@ -134,6 +138,7 @@ data class DeviceProfile(
                     importPipelineCapacity = 4,
                     maxConcurrentDownloads = 3,
                     readerBeyondViewportPages = 2,
+                    dbInsertBatchSize = 750,
                     paging = PagingProfile(
                         listPageSize = 30,
                         listPrefetchDistance = 8,
