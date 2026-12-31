@@ -6,11 +6,9 @@ Shared KMP + Compose Multiplatform code for QuranApp and SunnahApp.
 
 Everything lives in a single `:peacedesign` module under `com.alfaazplus.peacedesign`:
 
-- `device` — `DeviceProfile` and `DeviceTier` for tuning buffers, paging, and caches based on device RAM/CPU.
-- `theme` — color helpers (`Color.alpha()`, `ColorScheme.applyAmoled()`) and shared Material 3 color palettes (`theme/colors`).
-- `ui/components` — reusable Compose components like `GroupedCard` and its helpers.
+UI components stay mostly resource-free (pass strings, painters, or slots directly) so they work the same with QuranApp's Compose Resources and SunnahApp's Android resources.
 
-UI components stay resource-free (pass strings, painters, or slots directly) so they work the same with QuranApp's Compose Resources and SunnahApp's Android resources.
+Components should be opinionated with consistent defaults and concise APIs: expose only practical overrides (such as `containerColor`, `border`, or `offset`), and keep internal sizing, spacing, and minor styling private instead of adding parameters for every detail.
 
 ## Setup
 

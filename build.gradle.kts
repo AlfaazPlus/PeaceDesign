@@ -19,6 +19,10 @@ kotlin {
 
         minSdk = 24
 
+        androidResources {
+            enable = true
+        }
+
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
@@ -35,6 +39,12 @@ kotlin {
             api(libs.compose.multiplatform.foundation)
             api(libs.compose.multiplatform.material3)
             api(libs.compose.multiplatform.ui)
+            api(libs.compose.components.resources)
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "com.alfaazplus.peacedesign.resources"
 }
