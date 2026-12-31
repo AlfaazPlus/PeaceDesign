@@ -32,6 +32,7 @@ object PeaceLoaderDefaults {
         @Composable get() = WavyProgressIndicatorDefaults.trackColor
 }
 
+// Reuse the stroke across frames; loaders redraw often.
 @Composable
 private fun rememberRoundStroke(width: Dp): Stroke {
     val widthPx = with(LocalDensity.current) { width.toPx() }

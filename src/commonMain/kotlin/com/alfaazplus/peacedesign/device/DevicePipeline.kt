@@ -30,6 +30,7 @@ suspend inline fun <T> List<T>.forEachBatch(
         return
     }
 
+    // Reuse one buffer instead of slicing the list into copies.
     val batch = ArrayList<T>(batchSize)
 
     for (item in this) {
@@ -57,6 +58,7 @@ suspend inline fun <T, E> insertBatched(
     val batch = ArrayList<E>(minOf(rows.size, batchSize))
 
     for (row in rows) {
+        // Skip unknown IDs from newer payloads instead of failing the insert.
         val entity = map(row) ?: continue
         batch.add(entity)
 
@@ -76,6 +78,7 @@ suspend fun <T> runBoundedPipeline(
     produce: suspend (emit: suspend (T) -> Unit) -> Unit,
     consume: suspend (T) -> Unit,
 ) {
+    // LOW tier stays sequential; a channel would only add overhead.
     if (capacity <= 0) {
         produce(consume)
         return

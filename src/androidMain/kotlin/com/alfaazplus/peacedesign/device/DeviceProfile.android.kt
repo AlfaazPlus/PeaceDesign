@@ -19,6 +19,7 @@ private fun resolve(context: Context): DeviceProfile {
     val cpuCores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
 
     if (activityManager == null) {
+        // No memory stats: stay on the conservative tier.
         return DeviceProfile.forTier(
             tier = DeviceTier.LOW,
             totalRamMb = 0,

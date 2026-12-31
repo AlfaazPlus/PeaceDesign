@@ -77,31 +77,31 @@ class ThemeYellowColors : BaseColors() {
             primary = Color(0xFFD1B08A),
             onPrimary = Color(0xFF3A2818),
             primaryContainer = Color(0xFF523B29),
-            onPrimaryContainer = Color(0xFFE7D4BE),
+            onPrimaryContainer = Color(0xFFD9C7B3),
 
             secondary = Color(0xFFC8AE96),
             onSecondary = Color(0xFF3D2B1F),
             secondaryContainer = Color(0xFF574234),
-            onSecondaryContainer = Color(0xFFF0E0D0),
+            onSecondaryContainer = Color(0xFFE2D3C4),
 
             tertiary = Color(0xFFBEC9B1),
             onTertiary = Color(0xFF283021),
             tertiaryContainer = Color(0xFF414B38),
-            onTertiaryContainer = Color(0xFFDCE5D2),
+            onTertiaryContainer = Color(0xFFCFD7C5),
 
             error = Color(0xFFFFB4AB),
             onError = Color(0xFF690005),
             errorContainer = Color(0xFF93000A),
-            onErrorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFFF0CDC9),
 
             background = Color(0xFF1F1813),
-            onBackground = Color(0xFFE9DED2),
+            onBackground = Color(0xFFDBD1C5),
 
             surface = Color(0xFF251D17),
-            onSurface = Color(0xFFE9DED2),
+            onSurface = Color(0xFFDBD1C5),
 
             surfaceVariant = Color(0xFF54463A),
-            onSurfaceVariant = Color(0xFFD8C7B7),
+            onSurfaceVariant = Color(0xFFCBBBAC),
             surfaceTint = Color(0xFFD1B08A),
 
             inverseOnSurface = Color(0xFF2A211A),

@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.peacedesign.theme.alpha
+import com.alfaazplus.peacedesign.theme.commonBorderColor
 
 private val HorizontalPadding = 16.dp
 private val VerticalPadding = 10.dp
@@ -59,7 +60,8 @@ private val RowSpacing = 16.dp
 private val TitleSubtitleSpacing = 2.dp
 private val DividerStartWithLeading = HorizontalPadding + ControlSize + RowSpacing
 private val BorderWidth = 1.dp
-private val CategoryLabelPadding = PaddingValues(start = HorizontalPadding, top = 16.dp, bottom = 8.dp)
+private val CategoryLabelPadding =
+    PaddingValues(start = HorizontalPadding, top = 16.dp, bottom = 8.dp)
 private const val DisabledAlpha = 0.5f
 private const val UnselectedControlAlpha = 0.45f
 private const val MaxRowLines = 2
@@ -77,10 +79,11 @@ object GroupedCardDefaults {
         @Composable get() = colorScheme.surfaceContainerLow
 
     val borderColor: Color
-        @Composable get() = colorScheme.outlineVariant.alpha(0.4f)
+        @Composable get() = commonBorderColor()
 
     @Composable
     fun border(containerColor: Color = this.containerColor): BorderStroke? {
+        // Same fill as the page needs an edge; raised surfaces already separate.
         return if (containerColor == colorScheme.background) {
             BorderStroke(BorderWidth, borderColor)
         } else {
@@ -131,7 +134,7 @@ fun GroupedCard(
     }
 }
 
-private fun Modifier.groupedCardItemBorder(
+internal fun Modifier.groupedCardItemBorder(
     isFirst: Boolean,
     isLast: Boolean,
     outerShape: CornerBasedShape,
@@ -250,6 +253,7 @@ fun GroupedCardItem(
     val outerShape = GroupedCardDefaults.shape
     val itemShape = groupedCardItemShape(index, count, outerShape)
     val isSingle = count <= 1
+    // Multi-item groups draw open side borders so the stack reads as one card.
     val itemModifier = if (border != null && !isSingle) {
         modifier
             .fillMaxWidth()
@@ -450,7 +454,7 @@ fun GroupedCardRow(
                     Text(
                         text = subtitle,
                         style = subtitleStyle,
-                        color = colorScheme.onSurfaceVariant,
+                        color = colorScheme.onSurface.alpha(0.75f),
                         maxLines = MaxRowLines,
                         overflow = TextOverflow.Ellipsis,
                     )

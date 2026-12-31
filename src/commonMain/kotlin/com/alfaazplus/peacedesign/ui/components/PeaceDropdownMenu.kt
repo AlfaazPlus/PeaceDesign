@@ -131,6 +131,7 @@ fun PeaceDropdownMenuItem(
         Color.Transparent
     }
 
+    // Selected rows announce as a radio choice; the rest are plain buttons.
     val clickModifier = if (selected) {
         Modifier.selectable(
             selected = true,
