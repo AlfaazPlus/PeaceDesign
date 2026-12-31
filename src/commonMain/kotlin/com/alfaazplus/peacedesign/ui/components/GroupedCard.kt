@@ -1,7 +1,6 @@
 package com.alfaazplus.peacedesign.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,15 +23,14 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
+import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,57 +44,37 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.peacedesign.theme.alpha
 
+private val HorizontalPadding = 16.dp
+private val VerticalPadding = 10.dp
+private val RowPadding = PaddingValues(horizontal = HorizontalPadding, vertical = VerticalPadding)
+private val MinRowHeight = 52.dp
+private val ControlSize = 20.dp
+private val RowSpacing = 16.dp
+private val TitleSubtitleSpacing = 2.dp
+private val DividerStartWithLeading = HorizontalPadding + ControlSize + RowSpacing
+private val BorderWidth = 1.dp
+private val CategoryLabelPadding = PaddingValues(start = HorizontalPadding, top = 16.dp, bottom = 8.dp)
+private const val DisabledAlpha = 0.5f
+private const val UnselectedControlAlpha = 0.45f
+private const val MaxRowLines = 2
+
+private val TightLineHeightStyle = LineHeightStyle.Default.copy(
+    mode = LineHeightStyle.Mode.Tight,
+    alignment = LineHeightStyle.Alignment.Center,
+)
+
 object GroupedCardDefaults {
-    val horizontalPadding = 16.dp
-    val verticalPadding = 10.dp
-    val rowPadding = PaddingValues(horizontal = horizontalPadding, vertical = verticalPadding)
-    val minRowHeight = 52.dp
-    val controlSize = 20.dp
-    val rowSpacing = 16.dp
-    val titleSubtitleSpacing = 2.dp
-    val disabledAlpha = 0.5f
-    val unselectedControlAlpha = 0.45f
-
-    val contentStart = horizontalPadding
-    val contentStartWithLeading = horizontalPadding + controlSize + rowSpacing
-    val dividerStartPadding = contentStartWithLeading
-    val dividerEndPadding = horizontalPadding
-    val dividerThickness = DividerDefaults.Thickness
-    val borderWidth = 1.dp
-    val categoryLabelPadding = PaddingValues(start = horizontalPadding, top = 16.dp, bottom = 8.dp)
-
-    val lineHeightStyle = LineHeightStyle.Default.copy(
-        mode = LineHeightStyle.Mode.Tight,
-        alignment = LineHeightStyle.Alignment.Center,
-    )
-
     val shape: CornerBasedShape
         @Composable get() = shapes.medium
 
     val containerColor: Color
         @Composable get() = colorScheme.surfaceContainerLow
-
-    val selectedContainerColor: Color
-        @Composable get() = Color.Transparent
-
-    val titleColor: Color
-        @Composable get() = colorScheme.onSurface
-
-    val subtitleColor: Color
-        @Composable get() = colorScheme.onSurfaceVariant
-
-    val dividerColor: Color
-        @Composable get() = colorScheme.outlineVariant.alpha(0.35f)
-
-    val categoryLabelColor: Color
-        @Composable get() = colorScheme.primary
 
     val borderColor: Color
         @Composable get() = colorScheme.outlineVariant.alpha(0.4f)
@@ -104,44 +82,10 @@ object GroupedCardDefaults {
     @Composable
     fun border(containerColor: Color = this.containerColor): BorderStroke? {
         return if (containerColor == colorScheme.background) {
-            BorderStroke(borderWidth, borderColor)
+            BorderStroke(BorderWidth, borderColor)
         } else {
             null
         }
-    }
-}
-
-@Immutable
-private class GroupedCardShapes(
-    val single: Shape,
-    val first: Shape,
-    val last: Shape,
-) {
-    fun forPosition(index: Int, count: Int): Shape {
-        if (count <= 1) return single
-
-        return when (index) {
-            0 -> first
-            count - 1 -> last
-            else -> RectangleShape
-        }
-    }
-}
-
-@Composable
-private fun rememberGroupedCardShapes(outerShape: CornerBasedShape): GroupedCardShapes {
-    return remember(outerShape) {
-        GroupedCardShapes(
-            single = outerShape,
-            first = outerShape.copy(
-                bottomStart = ZeroCornerSize,
-                bottomEnd = ZeroCornerSize,
-            ),
-            last = outerShape.copy(
-                topStart = ZeroCornerSize,
-                topEnd = ZeroCornerSize,
-            ),
-        )
     }
 }
 
@@ -151,7 +95,19 @@ fun groupedCardItemShape(
     count: Int,
     outerShape: CornerBasedShape = GroupedCardDefaults.shape,
 ): Shape {
-    return rememberGroupedCardShapes(outerShape).forPosition(index, count)
+    if (count <= 1) return outerShape
+
+    return when (index) {
+        0 -> remember(outerShape) {
+            outerShape.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
+        }
+
+        count - 1 -> remember(outerShape) {
+            outerShape.copy(topStart = ZeroCornerSize, topEnd = ZeroCornerSize)
+        }
+
+        else -> RectangleShape
+    }
 }
 
 @Composable
@@ -176,8 +132,8 @@ fun GroupedCard(
 }
 
 private fun Modifier.groupedCardItemBorder(
-    index: Int,
-    count: Int,
+    isFirst: Boolean,
+    isLast: Boolean,
     outerShape: CornerBasedShape,
     border: BorderStroke,
 ): Modifier = drawWithCache {
@@ -189,14 +145,15 @@ private fun Modifier.groupedCardItemBorder(
     val bottom = size.height - halfStroke
     val stroke = Stroke(width = strokePx)
 
-    val path = Path().apply {
-        when (index) {
-            0 -> {
-                val topLeft = outerShape.topStart.toPx(size, this@drawWithCache)
-                val topRight = outerShape.topEnd.toPx(size, this@drawWithCache)
-                val maxRadius = (size.width / 2f).coerceAtMost(size.height)
-                val tl = (topLeft - halfStroke).coerceIn(0f, maxRadius)
-                val tr = (topRight - halfStroke).coerceIn(0f, maxRadius)
+    val path = if (isFirst || isLast) {
+        val maxRadius = (size.width / 2f).coerceAtMost(size.height)
+
+        Path().apply {
+            if (isFirst) {
+                val tl = (outerShape.topStart.toPx(size, this@drawWithCache) - halfStroke)
+                    .coerceIn(0f, maxRadius)
+                val tr = (outerShape.topEnd.toPx(size, this@drawWithCache) - halfStroke)
+                    .coerceIn(0f, maxRadius)
 
                 moveTo(left, size.height)
                 lineTo(left, top + tl)
@@ -222,14 +179,11 @@ private fun Modifier.groupedCardItemBorder(
                 }
 
                 lineTo(right, size.height)
-            }
-
-            count - 1 -> {
-                val bottomLeft = outerShape.bottomStart.toPx(size, this@drawWithCache)
-                val bottomRight = outerShape.bottomEnd.toPx(size, this@drawWithCache)
-                val maxRadius = (size.width / 2f).coerceAtMost(size.height)
-                val bl = (bottomLeft - halfStroke).coerceIn(0f, maxRadius)
-                val br = (bottomRight - halfStroke).coerceIn(0f, maxRadius)
+            } else {
+                val bl = (outerShape.bottomStart.toPx(size, this@drawWithCache) - halfStroke)
+                    .coerceIn(0f, maxRadius)
+                val br = (outerShape.bottomEnd.toPx(size, this@drawWithCache) - halfStroke)
+                    .coerceIn(0f, maxRadius)
 
                 moveTo(left, 0f)
                 lineTo(left, bottom - bl)
@@ -256,15 +210,15 @@ private fun Modifier.groupedCardItemBorder(
 
                 lineTo(right, 0f)
             }
-
-            else -> Unit
         }
+    } else {
+        null
     }
 
     onDrawWithContent {
         drawContent()
 
-        if (index == 0 || index == count - 1) {
+        if (path != null) {
             drawPath(path = path, brush = border.brush, style = stroke)
         } else {
             drawLine(
@@ -288,20 +242,23 @@ fun GroupedCardItem(
     index: Int,
     count: Int,
     modifier: Modifier = Modifier,
-    outerShape: CornerBasedShape = GroupedCardDefaults.shape,
     containerColor: Color = GroupedCardDefaults.containerColor,
     border: BorderStroke? = GroupedCardDefaults.border(containerColor),
     showDivider: Boolean = true,
-    dividerStartPadding: Dp = GroupedCardDefaults.dividerStartPadding,
-    dividerEndPadding: Dp = GroupedCardDefaults.dividerEndPadding,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val itemShape = rememberGroupedCardShapes(outerShape).forPosition(index, count)
+    val outerShape = GroupedCardDefaults.shape
+    val itemShape = groupedCardItemShape(index, count, outerShape)
     val isSingle = count <= 1
     val itemModifier = if (border != null && !isSingle) {
         modifier
             .fillMaxWidth()
-            .groupedCardItemBorder(index, count, outerShape, border)
+            .groupedCardItemBorder(
+                isFirst = index == 0,
+                isLast = index == count - 1,
+                outerShape = outerShape,
+                border = border,
+            )
     } else {
         modifier.fillMaxWidth()
     }
@@ -316,10 +273,7 @@ fun GroupedCardItem(
             content()
 
             if (showDivider && index < count - 1) {
-                GroupedCardDivider(
-                    startPadding = dividerStartPadding,
-                    endPadding = dividerEndPadding,
-                )
+                GroupedCardDivider(startPadding = DividerStartWithLeading)
             }
         }
     }
@@ -330,9 +284,6 @@ fun <T> LazyListScope.groupedCardItems(
     key: ((index: Int, item: T) -> Any)? = null,
     contentType: (index: Int, item: T) -> Any? = { _, _ -> null },
     showDivider: Boolean = true,
-    dividerStartPadding: Dp = GroupedCardDefaults.dividerStartPadding,
-    dividerEndPadding: Dp = GroupedCardDefaults.dividerEndPadding,
-    outerShape: CornerBasedShape? = null,
     containerColor: Color? = null,
     border: BorderStroke? = null,
     itemContent: @Composable LazyItemScope.(index: Int, item: T) -> Unit,
@@ -349,12 +300,9 @@ fun <T> LazyListScope.groupedCardItems(
         GroupedCardItem(
             index = index,
             count = count,
-            outerShape = outerShape ?: GroupedCardDefaults.shape,
             containerColor = resolvedColor,
             border = border ?: GroupedCardDefaults.border(resolvedColor),
             showDivider = showDivider,
-            dividerStartPadding = dividerStartPadding,
-            dividerEndPadding = dividerEndPadding,
         ) {
             itemContent(index, item)
         }
@@ -365,29 +313,25 @@ fun <T> LazyListScope.groupedCardItems(
 fun GroupedCardCategoryLabel(
     title: String,
     modifier: Modifier = Modifier,
-    color: Color = GroupedCardDefaults.categoryLabelColor,
-    contentPadding: PaddingValues = GroupedCardDefaults.categoryLabelPadding,
+    color: Color = colorScheme.primary,
 ) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelMedium,
+        style = typography.labelMedium,
         color = color,
-        modifier = modifier.padding(contentPadding),
+        modifier = modifier.padding(CategoryLabelPadding),
     )
 }
 
 @Composable
 fun GroupedCardDivider(
     modifier: Modifier = Modifier,
-    startPadding: Dp = GroupedCardDefaults.dividerStartPadding,
-    endPadding: Dp = GroupedCardDefaults.dividerEndPadding,
-    thickness: Dp = GroupedCardDefaults.dividerThickness,
-    color: Color = GroupedCardDefaults.dividerColor,
+    startPadding: Dp = HorizontalPadding,
 ) {
     HorizontalDivider(
-        modifier = modifier.padding(start = startPadding, end = endPadding),
-        thickness = thickness,
-        color = color,
+        modifier = modifier.padding(start = startPadding, end = HorizontalPadding),
+        thickness = DividerDefaults.Thickness,
+        color = colorScheme.outlineVariant.alpha(0.35f),
     )
 }
 
@@ -398,15 +342,17 @@ fun GroupedRadioButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val colors = RadioButtonDefaults.colors(
+        selectedColor = colorScheme.primary,
+        unselectedColor = colorScheme.onSurfaceVariant.alpha(UnselectedControlAlpha),
+    )
+
     RadioButton(
         selected = selected,
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.size(GroupedCardDefaults.controlSize),
-        colors = RadioButtonDefaults.colors(
-            selectedColor = colorScheme.primary,
-            unselectedColor = colorScheme.onSurfaceVariant.alpha(GroupedCardDefaults.unselectedControlAlpha),
-        ),
+        modifier = modifier.size(ControlSize),
+        colors = colors,
     )
 }
 
@@ -417,15 +363,17 @@ fun GroupedCheckbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val colors = CheckboxDefaults.colors(
+        checkedColor = colorScheme.primary,
+        uncheckedColor = colorScheme.onSurfaceVariant.alpha(UnselectedControlAlpha),
+    )
+
     Checkbox(
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
-        modifier = modifier.size(GroupedCardDefaults.controlSize),
-        colors = CheckboxDefaults.colors(
-            checkedColor = colorScheme.primary,
-            uncheckedColor = colorScheme.onSurfaceVariant.alpha(GroupedCardDefaults.unselectedControlAlpha),
-        ),
+        modifier = modifier.size(ControlSize),
+        colors = colors,
     )
 }
 
@@ -438,15 +386,15 @@ fun GroupedCardRow(
     selected: Boolean = false,
     enabled: Boolean = true,
     role: Role? = null,
-    titleColor: Color = GroupedCardDefaults.titleColor,
-    selectedContainerColor: Color = GroupedCardDefaults.selectedContainerColor,
-    contentPadding: PaddingValues = GroupedCardDefaults.rowPadding,
-    titleMaxLines: Int = 2,
-    subtitleMaxLines: Int = 2,
+    titleColor: Color = colorScheme.onSurface,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
+    val baseTitleStyle = typography.labelLarge
+    val titleStyle = remember(baseTitleStyle) {
+        baseTitleStyle.copy(lineHeightStyle = TightLineHeightStyle)
+    }
     val clickModifier = if (role != null) {
         Modifier.selectable(
             selected = selected,
@@ -461,30 +409,20 @@ fun GroupedCardRow(
         )
     }
 
-    val containerModifier = if (selected && selectedContainerColor != Color.Transparent) {
-        modifier
-            .fillMaxWidth()
-            .background(selectedContainerColor)
-    } else {
-        modifier.fillMaxWidth()
-    }
-
-    val rowModifier = Modifier
-        .fillMaxWidth()
-        .heightIn(min = GroupedCardDefaults.minRowHeight)
-        .then(clickModifier)
-        .padding(contentPadding)
-        .let { if (enabled) it else it.alpha(GroupedCardDefaults.disabledAlpha) }
-
-    Column(modifier = containerModifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = rowModifier,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = MinRowHeight)
+                .then(clickModifier)
+                .padding(RowPadding)
+                .let { if (enabled) it else it.alpha(DisabledAlpha) },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(GroupedCardDefaults.rowSpacing),
+            horizontalArrangement = Arrangement.spacedBy(RowSpacing),
         ) {
             if (leading != null) {
                 Box(
-                    modifier = Modifier.widthIn(min = GroupedCardDefaults.controlSize),
+                    modifier = Modifier.widthIn(min = ControlSize),
                     contentAlignment = Alignment.Center,
                 ) {
                     leading()
@@ -493,26 +431,27 @@ fun GroupedCardRow(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.titleSubtitleSpacing),
+                verticalArrangement = Arrangement.spacedBy(TitleSubtitleSpacing),
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        lineHeightStyle = GroupedCardDefaults.lineHeightStyle,
-                    ),
+                    style = titleStyle,
                     color = titleColor,
-                    maxLines = titleMaxLines,
+                    maxLines = MaxRowLines,
                     overflow = TextOverflow.Ellipsis,
                 )
 
                 if (!subtitle.isNullOrBlank()) {
+                    val baseSubtitleStyle = typography.bodySmall
+                    val subtitleStyle = remember(baseSubtitleStyle) {
+                        baseSubtitleStyle.copy(lineHeightStyle = TightLineHeightStyle)
+                    }
+
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            lineHeightStyle = GroupedCardDefaults.lineHeightStyle,
-                        ),
-                        color = GroupedCardDefaults.subtitleColor,
-                        maxLines = subtitleMaxLines,
+                        style = subtitleStyle,
+                        color = colorScheme.onSurfaceVariant,
+                        maxLines = MaxRowLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -520,7 +459,7 @@ fun GroupedCardRow(
 
             if (trailing != null) {
                 Box(
-                    modifier = Modifier.widthIn(min = GroupedCardDefaults.controlSize),
+                    modifier = Modifier.widthIn(min = ControlSize),
                     contentAlignment = Alignment.Center,
                 ) {
                     trailing()
@@ -542,7 +481,6 @@ fun GroupedRadioCard(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     enabled: Boolean = true,
-    shape: Shape = GroupedCardDefaults.shape,
     containerColor: Color = GroupedCardDefaults.containerColor,
     border: BorderStroke? = GroupedCardDefaults.border(containerColor),
     trailing: (@Composable () -> Unit)? = null,
@@ -550,7 +488,6 @@ fun GroupedRadioCard(
 ) {
     GroupedCard(
         modifier = modifier,
-        shape = shape,
         containerColor = containerColor,
         border = border,
     ) {
@@ -560,8 +497,6 @@ fun GroupedRadioCard(
             selected = selected,
             enabled = enabled,
             role = Role.RadioButton,
-            selectedContainerColor = Color.Transparent,
-            contentPadding = GroupedCardDefaults.rowPadding,
             leading = {
                 GroupedRadioButton(
                     selected = selected,

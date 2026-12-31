@@ -104,8 +104,15 @@ fun PeaceLinearLoader(
     amplitude: Float = 1f,
     wavelength: Dp = PeaceLoaderDefaults.linearWavelength,
 ) {
+    val density = LocalDensity.current
     val stroke = rememberRoundStroke(strokeWidth)
-    val trackStroke = rememberRoundStroke(trackStrokeWidth)
+    val trackStroke = remember(stroke, trackStrokeWidth, strokeWidth, density) {
+        if (trackStrokeWidth == strokeWidth) {
+            stroke
+        } else {
+            Stroke(width = with(density) { trackStrokeWidth.toPx() }, cap = StrokeCap.Round)
+        }
+    }
 
     LinearWavyProgressIndicator(
         modifier = modifier,
@@ -132,8 +139,15 @@ fun PeaceLinearLoader(
     wavelength: Dp = PeaceLoaderDefaults.linearWavelength,
     amplitude: (progress: Float) -> Float = WavyProgressIndicatorDefaults.indicatorAmplitude,
 ) {
+    val density = LocalDensity.current
     val stroke = rememberRoundStroke(strokeWidth)
-    val trackStroke = rememberRoundStroke(trackStrokeWidth)
+    val trackStroke = remember(stroke, trackStrokeWidth, strokeWidth, density) {
+        if (trackStrokeWidth == strokeWidth) {
+            stroke
+        } else {
+            Stroke(width = with(density) { trackStrokeWidth.toPx() }, cap = StrokeCap.Round)
+        }
+    }
 
     LinearWavyProgressIndicator(
         progress = progress,

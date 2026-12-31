@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -152,7 +153,7 @@ fun PeaceDropdownMenuItem(
             .clip(MenuItemShape)
             .background(backgroundColor)
             .then(clickModifier)
-            .alpha(if (enabled) 1f else DisabledAlpha)
+            .let { if (enabled) it else it.alpha(DisabledAlpha) }
             .padding(MenuItemPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MenuIconSpacing),
@@ -230,12 +231,17 @@ fun PeaceDropdownMenuLabel(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = text,
-        style = typography.labelSmall.copy(
+    val baseLabelStyle = typography.labelSmall
+    val labelStyle = remember(baseLabelStyle) {
+        baseLabelStyle.copy(
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.4.sp,
-        ),
+        )
+    }
+
+    Text(
+        text = text,
+        style = labelStyle,
         color = colorScheme.onSurfaceVariant.alpha(0.8f),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
