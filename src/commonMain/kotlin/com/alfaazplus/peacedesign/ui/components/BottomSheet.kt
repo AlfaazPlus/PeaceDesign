@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.peacedesign.theme.alpha
+import androidx.compose.material3.BottomSheetDefaults as BaseBottomSheetDefaults
 
 private val HeaderHorizontalPadding = 16.dp
 private val HeaderEndPaddingWithActions = 8.dp
@@ -49,22 +49,22 @@ private val HeaderIconSpacing = 8.dp
 private val ExpandedSheetValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
 
 private val DefaultDragHandle: @Composable () -> Unit = {
-    PeaceBottomSheetDefaults.DragHandle()
+    BottomSheetDefaults.DragHandle()
 }
 
 private val DefaultContentWindowInsets: @Composable () -> WindowInsets = {
-    PeaceBottomSheetDefaults.contentWindowInsets
+    BottomSheetDefaults.contentWindowInsets
 }
 
 // Header uses this for top padding when composed inside a sheet.
-val LocalPeaceBottomSheetHasDragHandle = compositionLocalOf { true }
+val LocalBottomSheetHasDragHandle = compositionLocalOf { true }
 
 @OptIn(ExperimentalMaterial3Api::class)
-object PeaceBottomSheetDefaults {
+object BottomSheetDefaults {
     val shape: Shape
-        @Composable get() = BottomSheetDefaults.ExpandedShape
+        @Composable get() = BaseBottomSheetDefaults.ExpandedShape
 
-    val sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth
+    val sheetMaxWidth: Dp = BaseBottomSheetDefaults.SheetMaxWidth
 
     val containerColor: Color
         @Composable get() = colorScheme.surface
@@ -83,31 +83,31 @@ object PeaceBottomSheetDefaults {
         }
 
     val contentWindowInsets: WindowInsets
-        @Composable get() = BottomSheetDefaults.modalWindowInsets
+        @Composable get() = BaseBottomSheetDefaults.modalWindowInsets
 
     val hasDragHandle: Boolean
-        @Composable get() = LocalPeaceBottomSheetHasDragHandle.current
+        @Composable get() = LocalBottomSheetHasDragHandle.current
 
     @Composable
     fun DragHandle() {
-        BottomSheetDefaults.DragHandle()
+        BaseBottomSheetDefaults.DragHandle()
     }
 }
 
 // Full chrome control. Use this when the titled sheet is too opinionated.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PeaceBottomSheetBare(
+fun BottomSheetBare(
     isOpen: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
     dragHandle: (@Composable () -> Unit)? = DefaultDragHandle,
-    shape: Shape = PeaceBottomSheetDefaults.shape,
-    containerColor: Color = PeaceBottomSheetDefaults.containerColor,
-    contentColor: Color = PeaceBottomSheetDefaults.contentColor,
-    scrimColor: Color = PeaceBottomSheetDefaults.scrimColor,
-    sheetMaxWidth: Dp = PeaceBottomSheetDefaults.sheetMaxWidth,
+    shape: Shape = BottomSheetDefaults.shape,
+    containerColor: Color = BottomSheetDefaults.containerColor,
+    contentColor: Color = BottomSheetDefaults.contentColor,
+    scrimColor: Color = BottomSheetDefaults.scrimColor,
+    sheetMaxWidth: Dp = BottomSheetDefaults.sheetMaxWidth,
     contentWindowInsets: @Composable () -> WindowInsets = DefaultContentWindowInsets,
     sheetGesturesEnabled: Boolean = true,
     dismissible: Boolean = true,
@@ -149,7 +149,7 @@ fun PeaceBottomSheetBare(
     }
 
     CompositionLocalProvider(
-        LocalPeaceBottomSheetHasDragHandle provides (resolvedDragHandle != null),
+        LocalBottomSheetHasDragHandle provides (resolvedDragHandle != null),
     ) {
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
@@ -173,7 +173,7 @@ fun PeaceBottomSheetBare(
 
 // Titled sheet with the default header. Custom headers belong on Bare.
 @Composable
-fun PeaceBottomSheet(
+fun BottomSheet(
     isOpen: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -181,8 +181,8 @@ fun PeaceBottomSheet(
     title: String? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     dragHandle: (@Composable () -> Unit)? = DefaultDragHandle,
-    containerColor: Color = PeaceBottomSheetDefaults.containerColor,
-    contentColor: Color = PeaceBottomSheetDefaults.contentColor,
+    containerColor: Color = BottomSheetDefaults.containerColor,
+    contentColor: Color = BottomSheetDefaults.contentColor,
     contentWindowInsets: @Composable () -> WindowInsets = DefaultContentWindowInsets,
     sheetGesturesEnabled: Boolean = true,
     dismissible: Boolean = true,
@@ -190,13 +190,13 @@ fun PeaceBottomSheet(
 ) {
     val hasHeader = icon != null || title != null || actions != null
 
-    PeaceBottomSheetBare(
+    BottomSheetBare(
         isOpen = isOpen,
         onDismiss = onDismiss,
         modifier = modifier,
         header = if (hasHeader) {
             {
-                PeaceBottomSheetHeader(
+                BottomSheetHeader(
                     title = title,
                     icon = icon,
                     actions = actions,
@@ -216,13 +216,13 @@ fun PeaceBottomSheet(
 }
 
 @Composable
-fun PeaceBottomSheetHeader(
+fun BottomSheetHeader(
     modifier: Modifier = Modifier,
     title: String? = null,
     icon: Painter? = null,
     titleStyle: TextStyle? = null,
     headerArrangement: Arrangement.Horizontal = Arrangement.Center,
-    hasDragHandle: Boolean = LocalPeaceBottomSheetHasDragHandle.current,
+    hasDragHandle: Boolean = LocalBottomSheetHasDragHandle.current,
     actions: (@Composable RowScope.() -> Unit)? = null,
     titleContent: (@Composable () -> Unit)? = null,
 ) {

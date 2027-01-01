@@ -87,7 +87,7 @@ fun IndexMenu(
     val borderColor = commonBorderColor()
     val scrollState = rememberScrollState()
 
-    PeaceBottomSheetBare(
+    BottomSheetBare(
         isOpen = isOpen,
         onDismiss = onDismiss,
         modifier = Modifier.padding(bottom = (windowWidth - sheetMaxWidth) / 2),

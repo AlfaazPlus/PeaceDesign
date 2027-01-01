@@ -40,6 +40,11 @@ kotlin {
             api(libs.compose.multiplatform.material3)
             api(libs.compose.multiplatform.ui)
             api(libs.compose.components.resources)
+            implementation(libs.navigationevent.compose)
+        }
+
+        androidMain.dependencies {
+            implementation(libs.androidx.activityCompose)
         }
     }
 }

@@ -45,14 +45,14 @@ private val MenuBorderWidth = 1.dp
 private const val DisabledAlpha = 0.5f
 
 private val DefaultDragHandle: @Composable () -> Unit = {
-    PeaceBottomSheetDefaults.DragHandle()
+    BottomSheetDefaults.DragHandle()
 }
 
 private val DefaultContentWindowInsets: @Composable () -> WindowInsets = {
-    PeaceBottomSheetDefaults.contentWindowInsets
+    BottomSheetDefaults.contentWindowInsets
 }
 
-object PeaceBottomSheetMenuDefaults {
+object BottomSheetMenuDefaults {
     val shape: CornerBasedShape
         @Composable get() = shapes.large
 
@@ -85,7 +85,7 @@ object PeaceBottomSheetMenuDefaults {
     }
 }
 
-data class PeaceBottomSheetMenuItem(
+data class BottomSheetMenuItem(
     val text: String? = null,
     val icon: Painter? = null,
     val enabled: Boolean = true,
@@ -97,7 +97,7 @@ data class PeaceBottomSheetMenuItem(
 )
 
 @Composable
-fun PeaceBottomSheetMenu(
+fun BottomSheetMenu(
     isOpen: Boolean,
     onDismiss: () -> Unit,
     title: String?,
@@ -105,20 +105,20 @@ fun PeaceBottomSheetMenu(
     icon: Painter? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     isLoading: Boolean = false,
-    containerColor: Color = PeaceBottomSheetMenuDefaults.containerColor,
-    dividerColor: Color = PeaceBottomSheetMenuDefaults.dividerColor,
-    shape: Shape = PeaceBottomSheetMenuDefaults.shape,
+    containerColor: Color = BottomSheetMenuDefaults.containerColor,
+    dividerColor: Color = BottomSheetMenuDefaults.dividerColor,
+    shape: Shape = BottomSheetMenuDefaults.shape,
     dragHandle: (@Composable () -> Unit)? = DefaultDragHandle,
     // Inner card color is containerColor; this is the sheet behind it.
     sheetContainerColor: Color = colorScheme.background,
     contentWindowInsets: @Composable () -> WindowInsets = DefaultContentWindowInsets,
     sheetGesturesEnabled: Boolean = true,
     dismissible: Boolean = true,
-    items: @Composable () -> List<PeaceBottomSheetMenuItem>,
+    items: @Composable () -> List<BottomSheetMenuItem>,
 ) {
     if (!isOpen) return
 
-    PeaceBottomSheet(
+    BottomSheet(
         isOpen = true,
         onDismiss = onDismiss,
         modifier = modifier,
@@ -131,13 +131,16 @@ fun PeaceBottomSheetMenu(
         sheetGesturesEnabled = sheetGesturesEnabled,
         dismissible = dismissible,
     ) {
-        PeaceBottomSheetMenuContainer {
+        BottomSheetMenuContainer {
             if (isLoading) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = shape,
                     color = containerColor,
-                    border = PeaceBottomSheetMenuDefaults.border(containerColor, sheetContainerColor),
+                    border = BottomSheetMenuDefaults.border(
+                        containerColor,
+                        sheetContainerColor
+                    ),
                 ) {
                     Box(
                         modifier = Modifier
@@ -149,12 +152,15 @@ fun PeaceBottomSheetMenu(
                     }
                 }
             } else {
-                PeaceBottomSheetMenuItems(
+                BottomSheetMenuItems(
                     items = items(),
                     dividerColor = dividerColor,
                     containerColor = containerColor,
                     shape = shape,
-                    border = PeaceBottomSheetMenuDefaults.border(containerColor, sheetContainerColor),
+                    border = BottomSheetMenuDefaults.border(
+                        containerColor,
+                        sheetContainerColor
+                    ),
                 )
             }
         }
@@ -162,7 +168,7 @@ fun PeaceBottomSheetMenu(
 }
 
 @Composable
-fun PeaceBottomSheetMenuContainer(
+fun BottomSheetMenuContainer(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -180,32 +186,32 @@ fun PeaceBottomSheetMenuContainer(
 }
 
 @Composable
-fun PeaceBottomSheetMenuItems(
-    items: List<PeaceBottomSheetMenuItem>,
+fun BottomSheetMenuItems(
+    items: List<BottomSheetMenuItem>,
     modifier: Modifier = Modifier,
-    dividerColor: Color = PeaceBottomSheetMenuDefaults.dividerColor,
-    containerColor: Color = PeaceBottomSheetMenuDefaults.containerColor,
-    shape: Shape = PeaceBottomSheetMenuDefaults.shape,
-    border: BorderStroke? = PeaceBottomSheetMenuDefaults.border(containerColor),
+    dividerColor: Color = BottomSheetMenuDefaults.dividerColor,
+    containerColor: Color = BottomSheetMenuDefaults.containerColor,
+    shape: Shape = BottomSheetMenuDefaults.shape,
+    border: BorderStroke? = BottomSheetMenuDefaults.border(containerColor),
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         items.forEachIndexed { index, item ->
-            PeaceBottomSheetMenuItemCard(
+            BottomSheetMenuItemCard(
                 index = index,
                 count = items.size,
                 containerColor = containerColor,
-                outerShape = shape as? CornerBasedShape ?: PeaceBottomSheetMenuDefaults.shape,
+                outerShape = shape as? CornerBasedShape ?: BottomSheetMenuDefaults.shape,
                 border = border,
                 dividerColor = dividerColor,
             ) {
-                PeaceBottomSheetMenuItem(item)
+                BottomSheetMenuItem(item)
             }
         }
     }
 }
 
 @Composable
-private fun PeaceBottomSheetMenuItemCard(
+private fun BottomSheetMenuItemCard(
     index: Int,
     count: Int,
     containerColor: Color,
@@ -236,16 +242,16 @@ private fun PeaceBottomSheetMenuItemCard(
             content()
 
             if (index < count - 1) {
-                PeaceBottomSheetMenuDivider(color = dividerColor)
+                BottomSheetMenuDivider(color = dividerColor)
             }
         }
     }
 }
 
 @Composable
-fun PeaceBottomSheetMenuDivider(
+fun BottomSheetMenuDivider(
     modifier: Modifier = Modifier,
-    color: Color = PeaceBottomSheetMenuDefaults.dividerColor,
+    color: Color = BottomSheetMenuDefaults.dividerColor,
 ) {
     HorizontalDivider(
         modifier = modifier,
@@ -254,12 +260,12 @@ fun PeaceBottomSheetMenuDivider(
 }
 
 @Composable
-fun PeaceBottomSheetMenuItem(
-    item: PeaceBottomSheetMenuItem,
+private fun BottomSheetMenuItem(
+    item: BottomSheetMenuItem,
     modifier: Modifier = Modifier,
 ) {
     if (item.content != null) {
-        PeaceBottomSheetMenuItem(
+        BottomSheetMenuItem(
             onClick = item.onClick,
             modifier = modifier,
             enabled = item.enabled,
@@ -267,7 +273,7 @@ fun PeaceBottomSheetMenuItem(
             content = item.content,
         )
     } else {
-        PeaceBottomSheetMenuItem(
+        BottomSheetMenuItem(
             onClick = item.onClick,
             modifier = modifier,
             enabled = item.enabled,
@@ -277,7 +283,7 @@ fun PeaceBottomSheetMenuItem(
                 Icon(
                     painter = item.icon,
                     contentDescription = null,
-                    modifier = Modifier.size(PeaceBottomSheetMenuDefaults.iconSize),
+                    modifier = Modifier.size(BottomSheetMenuDefaults.iconSize),
                 )
             }
 
@@ -285,7 +291,7 @@ fun PeaceBottomSheetMenuItem(
                 Text(
                     text = text,
                     color = LocalContentColor.current,
-                    style = PeaceBottomSheetMenuDefaults.labelStyle,
+                    style = BottomSheetMenuDefaults.labelStyle,
                     modifier = if (item.trailing != null) Modifier.weight(1f) else Modifier,
                 )
             }
@@ -296,7 +302,7 @@ fun PeaceBottomSheetMenuItem(
 }
 
 @Composable
-fun PeaceBottomSheetMenuItem(
+private fun BottomSheetMenuItem(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -305,7 +311,7 @@ fun PeaceBottomSheetMenuItem(
     onDisabledClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    PeaceBottomSheetMenuItem(
+    BottomSheetMenuItem(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
@@ -315,14 +321,14 @@ fun PeaceBottomSheetMenuItem(
             Icon(
                 painter = icon,
                 contentDescription = null,
-                modifier = Modifier.size(PeaceBottomSheetMenuDefaults.iconSize),
+                modifier = Modifier.size(BottomSheetMenuDefaults.iconSize),
             )
         }
 
         Text(
             text = text,
             color = LocalContentColor.current,
-            style = PeaceBottomSheetMenuDefaults.labelStyle,
+            style = BottomSheetMenuDefaults.labelStyle,
             modifier = if (trailing != null) Modifier.weight(1f) else Modifier,
         )
 
@@ -331,7 +337,7 @@ fun PeaceBottomSheetMenuItem(
 }
 
 @Composable
-fun PeaceBottomSheetMenuItem(
+private fun BottomSheetMenuItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -348,7 +354,7 @@ fun PeaceBottomSheetMenuItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(
-                // Disabled rows can still handle taps, e.g. to explain why they are off.
+                // Disabled rows can still handle taps, e.g. to explain why they are off
                 enabled = enabled || onDisabledClick != null,
                 role = Role.Button,
             ) {
@@ -367,9 +373,10 @@ fun PeaceBottomSheetMenuItem(
     ) {
         CompositionLocalProvider(
             LocalContentColor provides contentColor,
-            LocalTextStyle provides PeaceBottomSheetMenuDefaults.labelStyle,
+            LocalTextStyle provides BottomSheetMenuDefaults.labelStyle,
         ) {
             content()
         }
     }
 }
+
